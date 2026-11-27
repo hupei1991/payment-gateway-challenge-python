@@ -22,6 +22,7 @@ def get_valid_payload(**overrides):
     payload.update(overrides)
     return payload
 
+
 def get_rejected_fields(payload):
     with pytest.raises(ValidationError) as exc_info:
         PaymentRequest(**payload)
@@ -29,6 +30,7 @@ def get_rejected_fields(payload):
     for error in exc_info.value.errors():
         rejected_fields.add(error["loc"][0])
     return rejected_fields
+
 
 def test_valid_request_is_accepted():
     request = PaymentRequest(**get_valid_payload())
@@ -58,6 +60,7 @@ def test_card_expiring_same_month_and_year_is_not_expired():
     assert request.expiry_month == TODAY.month
     assert request.expiry_year == TODAY.year
 
+
 @pytest.mark.parametrize("field, value", [
     ("card_number", "2" * 13),
     ("card_number", "2" * 20),
@@ -65,6 +68,7 @@ def test_card_expiring_same_month_and_year_is_not_expired():
     ("card_number", "2222 4053 4324 8877"),
     ("card_number", 2222405343248877),
     ("expiry_month", -1),
+    ("expiry_month", 0),
     ("expiry_month", 13),
     ("expiry_year", LAST_YEAR),
     ("currency", "JPY"),
@@ -78,10 +82,10 @@ def test_card_expiring_same_month_and_year_is_not_expired():
     ("cvv", "bla"),
     ("cvv", 123)
 ])
-
-def test_valid_values_is_rejected(field, value):
+def test_invalid_values_are_rejected(field, value):
     rejected_fields = get_rejected_fields(get_valid_payload(**{field: value}))
     assert rejected_fields == {field}
+
 
 # test that if a field is missing, the request is rejected and the missing field is reported in the error
 @pytest.mark.parametrize("field", [
@@ -91,6 +95,7 @@ def test_missing_field_is_rejected(field):
     payload = get_valid_payload()
     del payload[field]
     assert get_rejected_fields(payload) == {field}
+
 
 def test_all_invalid_fields_are_reported():
     payload = get_valid_payload(
