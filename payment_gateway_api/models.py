@@ -1,7 +1,7 @@
 from datetime import date
 from enum import Enum
 import re
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, StrictInt, StrictStr, validator
 
@@ -77,3 +77,23 @@ class Payment(BaseModel):
     currency: StrictStr
     amount: StrictInt
     authorization_code: Optional[StrictStr] = None
+
+
+class PaymentResponse(BaseModel):
+    id: StrictStr
+    status: PaymentStatus
+    last_four_card_digits: StrictStr
+    expiry_month: StrictInt
+    expiry_year: StrictInt
+    currency: StrictStr
+    amount: StrictInt
+
+
+class FieldError(BaseModel):
+    field: StrictStr
+    message: StrictStr
+
+
+class RejectResponse(BaseModel):
+    status: PaymentStatus = PaymentStatus.REJECTED
+    errors: List[FieldError]
